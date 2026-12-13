@@ -1,0 +1,24 @@
+name: Build SyncVision AI (.geode)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-android64:
+    name: Android ARM64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with Geode SDK
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
+
+      - name: Upload .geode artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SyncVisionAI-android64
+          path: ${{ steps.build.outputs.build-output }}

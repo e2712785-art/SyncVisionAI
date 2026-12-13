@@ -1,0 +1,31 @@
+{
+    "geode": "v6.0.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091",
+        "mac": "2.2091"
+    },
+    "id": "com.bokubus.syncvisionai",
+    "name": "SyncVision AI",
+    "version": "v1.0.0",
+    "developer": "Bokubus Drukong",
+    "description": "AI-assisted music sync object generation and procedural background generation for the level editor.",
+    "repository": "https://github.com/bokubus/syncvisionai",
+    "tags": ["editor", "gameplay", "enhancement"],
+    "settings": {
+        "max-analysis-seconds": {
+            "name": "Max Song Length Analyzed (seconds)",
+            "description": "Caps how many seconds of the song are decoded and analyzed, to keep the editor responsive on long tracks. Lower this if Generate feels slow.",
+            "type": "int",
+            "default": 180,
+            "min": 15,
+            "max": 600
+        },
+        "show-debug-log": {
+            "name": "Log Analysis Details to Console",
+            "description": "Prints BPM estimate, beat count and section count to the in-game console when analysis finishes.",
+            "type": "bool",
+            "default": false
+        }
+    }
+}
