@@ -48,10 +48,27 @@ RawPCM extractCurrentSongPCM(int maxSeconds) {
         return out;
     }
 
-    FMOD::Channel* channel = engine->m_backgroundMusicChannel;
-    if (!channel) {
+    FMOD::ChannelGroup* channelGroup = engine->m_backgroundMusicChannel;
+    if (!channelGroup) {
         out.error = "No background music is currently playing. Open a level "
                     "and let the song start before generating.";
+        return out;
+    }
+
+    int channelCount = 0;
+    channelGroup->getNumChannels(&channelCount);
+    FMOD::Channel* channel = nullptr;
+    for (int i = 0; i < channelCount && !channel; ++i) {
+        FMOD::Channel* candidate = nullptr;
+        if (channelGroup->getChannel(i, &candidate) == FMOD_OK && candidate) {
+            FMOD::Channel* playing = nullptr;
+            if (candidate->isPlaying(&playing) == FMOD_OK && playing) {
+                channel = candidate;
+            }
+        }
+    }
+    if (!channel) {
+        out.error = "No active music channel is available for analysis.";
         return out;
     }
 
