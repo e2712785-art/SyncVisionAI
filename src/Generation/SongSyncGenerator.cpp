@@ -45,9 +45,7 @@ bool isSpaceFree(LevelEditorLayer* editorLayer, const CCPoint& pos, const CCSize
 
     CCRect candidate(pos.x - size.width / 2, pos.y - size.height / 2, size.width, size.height);
 
-    CCObject* obj = nullptr;
-    CCARRAY_FOREACH(editorLayer->m_objects, obj) {
-        auto* gameObj = static_cast<GameObject*>(obj);
+    for (auto* gameObj : CCArrayExt<GameObject*>(editorLayer->m_objects)) {
         if (!gameObj) continue;
 
         const CCPoint op = gameObj->getPosition();
@@ -67,7 +65,7 @@ GameObject* placeObject(EditorUI* ui, int objectId, const CCPoint& pos) {
     // level's object array AND pushes a create-command onto GD's native
     // editor undo stack, so Ctrl+Z in the actual editor also works on
     // anything we generate, for free.
-    return ui->createObject(objectId, pos, false);
+    return ui->createObject(objectId, pos);
 }
 
 struct StylePalette {
@@ -115,11 +113,9 @@ void generateSongSync(
     EditorUI* ui = editorLayer->m_editorUI;
     if (!ui) return;
 
-    int speedSetting = 1;
-    if (editorLayer->m_levelSettings) {
-        speedSetting = editorLayer->m_levelSettings->m_speed;
-    }
-    const float pxPerSecond = speedToPxPerSecond(speedSetting);
+    // Use Normal speed as a stable baseline; current Geode bindings do not
+    // expose the level's initial speed setting as a public field.
+    const float pxPerSecond = speedToPxPerSecond(1);
 
     std::mt19937 rng(std::random_device{}());
     std::uniform_int_distribution<int> coinFlip(0, 1);
