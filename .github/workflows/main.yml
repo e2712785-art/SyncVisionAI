@@ -1,0 +1,29 @@
+
+name: Build SyncVisionAI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Compile SyncVisionAI for Android
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
+          sdk: latest
+
+      - name: Upload compiled mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: SyncVisionAI-Android
+          path: output/*.geode
+          
