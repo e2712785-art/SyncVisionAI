@@ -11,12 +11,12 @@ class LevelEditorLayer;
 
 namespace syncvision::ui {
 
-class SyncVisionPopup : public geode::Popup<LevelEditorLayer*> {
+class SyncVisionPopup : public geode::Popup {
 public:
     static SyncVisionPopup* create(LevelEditorLayer* editorLayer);
 
 protected:
-    bool setup(LevelEditorLayer* editorLayer) override;
+    bool init(LevelEditorLayer* editorLayer);
 
     // Tabs
     void switchTab(int tabIndex);
@@ -51,8 +51,8 @@ private:
 
     cocos2d::CCNode* m_songSyncLayer = nullptr;
     cocos2d::CCNode* m_backgroundLayer = nullptr;
-    cocos2d::CCMenuItemSpriteExtra* m_tabSongSyncBtn = nullptr;
-    cocos2d::CCMenuItemSpriteExtra* m_tabBackgroundBtn = nullptr;
+    CCMenuItemSpriteExtra* m_tabSongSyncBtn = nullptr;
+    CCMenuItemSpriteExtra* m_tabBackgroundBtn = nullptr;
 
     cocos2d::CCLabelBMFont* m_statusLabel = nullptr;
 
