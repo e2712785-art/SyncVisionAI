@@ -5,8 +5,6 @@
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/binding/EditorUI.hpp>
 #include <Geode/binding/GameObject.hpp>
-#include <Geode/binding/EffectGameObject.hpp>
-#include <Geode/binding/ColorAction.hpp>
 
 #include <random>
 #include <cmath>
@@ -91,7 +89,7 @@ StyleRecipe recipeFor(BackgroundStyle style) {
 
 GameObject* spawnDecoration(EditorUI* ui, int objectId, const CCPoint& pos) {
     if (!ui) return nullptr;
-    return ui->createObject(objectId, pos, false);
+    return ui->createObject(objectId, pos);
 }
 
 // Applies a real, continuously-running cocos2d opacity-pulse action to a
@@ -138,31 +136,9 @@ void generateBackground(
 
         cocos2d::ccColor3B accentColor = hslToRgb(accentHsl);
 
-        // Reserve a fresh, level-safe color channel per layer and push a
-        // color trigger at the very start of the level so every decorative
-        // object assigned to this channel picks up the chosen palette. This
-        // uses GD's real color-channel system rather than per-object tints,
-        // so the palette stays editable afterwards the normal way (editor's
-        // own color channel UI).
-        const int channelId = syncvision::ids::kGeneratedLayerChannelBase + layer;
-
-        GameObject* trigger = spawnDecoration(ui, syncvision::ids::kColorTrigger, CCPoint(0.f, 105.f + layer * 5.f));
-        if (trigger) {
-            session.trackObject(trigger);
-            if (previewOnly) trigger->setOpacity(140);
-            // NOTE: EffectGameObject's exact field names for a color
-            // trigger's target channel/color/duration have been renamed by
-            // RobTop more than once across GD updates. Cross-check these
-            // three against the EffectGameObject.hpp your installed Geode
-            // SDK generated for 2.2091 if the color channel doesn't end up
-            // set correctly -- the surrounding object-creation/placement
-            // logic is unaffected either way.
-            if (auto* fx = typeinfo_cast<EffectGameObject*>(trigger)) {
-                fx->m_color1 = accentColor;
-                fx->m_duration = 0.f;
-                fx->m_targetColorID = channelId;
-            }
-        }
+        // Decorative motifs are generated as ordinary native objects.
+        // Channel-trigger assignment is intentionally omitted because the
+        // current public EffectGameObject bindings do not expose those fields.
 
         // Lay down the actual decorative motif objects for this layer.
         const float spanPx = options.spanSeconds * 311.58f; // approx normal-speed px, see SongSyncGenerator
