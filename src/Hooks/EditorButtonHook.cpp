@@ -20,9 +20,8 @@ class $modify(SyncVisionEditorUI, EditorUI) {
 
         auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-        auto* sprite = CircleButtonSprite::createWithSpriteFrameName(
-            "GJ_musicBtn_001.png", 0.9f, CircleBaseColor::Purple, CircleBaseSize::Small
-        );
+        auto* sprite = CCSprite::createWithSpriteFrameName("GJ_musicBtn_001.png");
+        if (sprite) sprite->setScale(0.9f);
 
         auto* button = CCMenuItemSpriteExtra::create(sprite, this, menu_selector(SyncVisionEditorUI::onOpenSyncVision));
         button->setID("syncvision-ai-open-button"_spr);
