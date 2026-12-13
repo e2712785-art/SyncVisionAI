@@ -55,6 +55,7 @@ private:
     CCMenuItemSpriteExtra* m_tabBackgroundBtn = nullptr;
 
     cocos2d::CCLabelBMFont* m_statusLabel = nullptr;
+    cocos2d::CCLabelBMFont* m_syncIntensityLabel = nullptr;
 
     // Song Sync state
     syncvision::gen::SyncStyle m_syncStyle = syncvision::gen::SyncStyle::Normal;
