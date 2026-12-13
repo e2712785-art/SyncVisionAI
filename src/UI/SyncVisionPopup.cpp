@@ -32,7 +32,7 @@ cocos2d::CCMenuItemSpriteExtra* makeTextButton(
 
 SyncVisionPopup* SyncVisionPopup::create(LevelEditorLayer* editorLayer) {
     auto* ret = new SyncVisionPopup();
-    if (ret && ret->initAnchored(kPopupWidth, kPopupHeight, editorLayer)) {
+    if (ret && ret->init(editorLayer)) {
         ret->autorelease();
         return ret;
     }
@@ -40,7 +40,8 @@ SyncVisionPopup* SyncVisionPopup::create(LevelEditorLayer* editorLayer) {
     return nullptr;
 }
 
-bool SyncVisionPopup::setup(LevelEditorLayer* editorLayer) {
+bool SyncVisionPopup::init(LevelEditorLayer* editorLayer) {
+    if (!Popup::init(kPopupWidth, kPopupHeight)) return false;
     m_editorLayer = editorLayer;
     this->setTitle("");  // we draw our own themed title instead of the default banner
 
@@ -116,10 +117,8 @@ void SyncVisionPopup::switchTab(int tabIndex) {
 
 void SyncVisionPopup::highlightSelectedStyleButton(CCMenu* menu, int selectedIndex) {
     if (!menu || !menu->getChildren()) return;
-    CCObject* obj = nullptr;
     int i = 0;
-    CCARRAY_FOREACH(menu->getChildren(), obj) {
-        auto* item = static_cast<CCMenuItemSpriteExtra*>(obj);
+    for (auto* item : CCArrayExt<CCMenuItemSpriteExtra*>(menu->getChildren())) {
         if (item) {
             item->setScale(i == selectedIndex ? 1.08f : 1.0f);
             item->setColor(i == selectedIndex ? colors::kNeonBlue : cocos2d::ccColor3B{150, 140, 170});
