@@ -61,7 +61,7 @@ RawPCM extractCurrentSongPCM(int maxSeconds) {
     for (int i = 0; i < channelCount && !channel; ++i) {
         FMOD::Channel* candidate = nullptr;
         if (channelGroup->getChannel(i, &candidate) == FMOD_OK && candidate) {
-            FMOD::Channel* playing = nullptr;
+            bool playing = false;
             if (candidate->isPlaying(&playing) == FMOD_OK && playing) {
                 channel = candidate;
             }
