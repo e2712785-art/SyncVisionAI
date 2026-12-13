@@ -163,6 +163,7 @@ void generateBackground(
             if (!deco) continue;
 
             session.trackObject(deco);
+            deco->setColor(accentColor);
 
             // Scale/flip variation so repeated motif objects don't look like
             // an obvious tiled stamp.
