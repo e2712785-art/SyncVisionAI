@@ -16,7 +16,7 @@ namespace {
 constexpr float kPopupWidth = 440.f;
 constexpr float kPopupHeight = 290.f;
 
-cocos2d::CCMenuItemSpriteExtra* makeTextButton(
+CCMenuItemSpriteExtra* makeTextButton(
     const std::string& text,
     float width,
     const cocos2d::ccColor3B& tint,
