@@ -6,7 +6,6 @@
 #include <Geode/binding/EditorUI.hpp>
 #include <Geode/binding/GameObject.hpp>
 #include <Geode/binding/EffectGameObject.hpp>
-#include <Geode/binding/EffectManager.hpp>
 #include <Geode/binding/ColorAction.hpp>
 
 #include <random>
@@ -123,12 +122,6 @@ void generateBackground(
     // Sample the level's OWN background color (real data from the level the
     // user is editing, not a guess) so generated accents harmonize with it.
     cocos2d::ccColor3B baseColor{30, 20, 60};
-    if (editorLayer->m_effectManager) {
-        if (auto* bgAction = editorLayer->m_effectManager->getColorAction(1000)) {
-            baseColor = bgAction->m_color;
-        }
-    }
-
     HSL baseHsl = rgbToHsl(baseColor);
 
     const int clampedLayers = std::clamp(options.layers, 1, 3);
