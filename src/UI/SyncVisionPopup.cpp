@@ -2,7 +2,6 @@
 #include "UIStyle.hpp"
 
 #include <Geode/Geode.hpp>
-#include <Geode/ui/Slider.hpp>
 #include <Geode/binding/LevelEditorLayer.hpp>
 
 using namespace geode::prelude;
@@ -157,10 +156,18 @@ CCNode* SyncVisionPopup::buildSongSyncTab(const CCSize& size) {
     intensityLabel->setPosition({size.width / 2.f, size.height - 60.f});
     layer->addChild(intensityLabel);
 
-    auto* slider = Slider::create(this, menu_selector(SyncVisionPopup::onSyncIntensitySlider));
-    slider->setPosition({size.width / 2.f, size.height - 78.f});
-    if (auto* thumb = slider->getThumb()) thumb->setValue(m_syncIntensity);
-    layer->addChild(slider);
+    m_syncIntensityLabel = CCLabelBMFont::create("0.50", "chatFont.fnt");
+    m_syncIntensityLabel->setScale(0.4f);
+    m_syncIntensityLabel->setPosition({size.width / 2.f + 105.f, size.height - 78.f});
+    layer->addChild(m_syncIntensityLabel);
+    auto* intensityMenu = CCMenu::create();
+    intensityMenu->setPosition({size.width / 2.f - 105.f, size.height - 78.f});
+    auto* intensityDown = makeTextButton("-", 28.f, colors::kNeonPurple, this, menu_selector(SyncVisionPopup::onSyncIntensitySlider));
+    intensityDown->setTag(-1); intensityDown->setPosition({-22.f, 0.f});
+    auto* intensityUp = makeTextButton("+", 28.f, colors::kNeonPurple, this, menu_selector(SyncVisionPopup::onSyncIntensitySlider));
+    intensityUp->setTag(1); intensityUp->setPosition({22.f, 0.f});
+    intensityMenu->addChild(intensityDown); intensityMenu->addChild(intensityUp);
+    layer->addChild(intensityMenu);
 
     auto* actionMenu = CCMenu::create();
     actionMenu->setPosition({size.width / 2.f, 16.f});
@@ -190,8 +197,9 @@ void SyncVisionPopup::onPickSyncStyle(CCObject* sender) {
 }
 
 void SyncVisionPopup::onSyncIntensitySlider(CCObject* sender) {
-    auto* thumb = static_cast<SliderThumb*>(sender);
-    m_syncIntensity = thumb->getValue();
+    auto* item = static_cast<CCMenuItemSpriteExtra*>(sender);
+    m_syncIntensity = std::clamp(m_syncIntensity + item->getTag() * 0.1f, 0.1f, 1.0f);
+    if (m_syncIntensityLabel) m_syncIntensityLabel->setString(std::to_string(m_syncIntensity).substr(0, 4).c_str());
 }
 
 void SyncVisionPopup::onGenerateSongSync(CCObject*) {
@@ -282,24 +290,26 @@ CCNode* SyncVisionPopup::buildBackgroundTab(const CCSize& size) {
     layer->addChild(m_bgStyleMenu);
     highlightSelectedStyleButton(m_bgStyleMenu, 0); // default Neon
 
-    struct SliderDef { const char* label; float y; cocos2d::SEL_MenuHandler sel; };
-    SliderDef sliders[] = {
+    struct AdjustDef { const char* label; float y; cocos2d::SEL_MenuHandler sel; };
+    AdjustDef adjusters[] = {
         {"BRIGHTNESS", size.height - 95.f, menu_selector(SyncVisionPopup::onBrightnessSlider)},
         {"COLOR AMOUNT", size.height - 115.f, menu_selector(SyncVisionPopup::onColorAmountSlider)},
         {"EFFECT AMOUNT", size.height - 135.f, menu_selector(SyncVisionPopup::onEffectAmountSlider)}
     };
-    for (auto& def : sliders) {
+    for (auto& def : adjusters) {
         auto* label = CCLabelBMFont::create(def.label, "chatFont.fnt");
         label->setScale(0.35f);
-        label->setPosition({size.width / 2.f - 120.f, def.y + 10.f});
+        label->setPosition({size.width / 2.f - 120.f, def.y});
         label->setAnchorPoint({0.f, 0.5f});
         layer->addChild(label);
-
-        auto* slider = Slider::create(this, def.sel);
-        slider->setScale(0.8f);
-        slider->setPosition({size.width / 2.f + 40.f, def.y});
-        if (auto* thumb = slider->getThumb()) thumb->setValue(0.6f);
-        layer->addChild(slider);
+        auto* menu = CCMenu::create();
+        menu->setPosition({size.width / 2.f + 95.f, def.y});
+        auto* down = makeTextButton("-", 25.f, colors::kNeonBlue, this, def.sel);
+        down->setTag(-1); down->setPosition({-20.f, 0.f});
+        auto* up = makeTextButton("+", 25.f, colors::kNeonBlue, this, def.sel);
+        up->setTag(1); up->setPosition({20.f, 0.f});
+        menu->addChild(down); menu->addChild(up);
+        layer->addChild(menu);
     }
 
     auto* layerLabel = CCLabelBMFont::create("LAYERS: 2", "chatFont.fnt");
@@ -351,13 +361,16 @@ void SyncVisionPopup::onPickBackgroundStyle(CCObject* sender) {
 }
 
 void SyncVisionPopup::onBrightnessSlider(CCObject* sender) {
-    m_bgBrightness = static_cast<SliderThumb*>(sender)->getValue();
+    auto* item = static_cast<CCMenuItemSpriteExtra*>(sender);
+    m_bgBrightness = std::clamp(m_bgBrightness + item->getTag() * 0.1f, 0.f, 1.f);
 }
 void SyncVisionPopup::onColorAmountSlider(CCObject* sender) {
-    m_bgColorAmount = static_cast<SliderThumb*>(sender)->getValue();
+    auto* item = static_cast<CCMenuItemSpriteExtra*>(sender);
+    m_bgColorAmount = std::clamp(m_bgColorAmount + item->getTag() * 0.1f, 0.f, 1.f);
 }
 void SyncVisionPopup::onEffectAmountSlider(CCObject* sender) {
-    m_bgEffectAmount = static_cast<SliderThumb*>(sender)->getValue();
+    auto* item = static_cast<CCMenuItemSpriteExtra*>(sender);
+    m_bgEffectAmount = std::clamp(m_bgEffectAmount + item->getTag() * 0.1f, 0.f, 1.f);
 }
 
 void SyncVisionPopup::onLayerStepper(CCObject* sender) {
